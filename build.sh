@@ -1,5 +1,6 @@
 #!/bin/bash
 # Builds "Song Finder.app" next to this script (Apple silicon + Intel).
+# ./build.sh --dmg also makes SongFinder.dmg.
 set -euo pipefail
 cd "$(dirname "$0")"
 NAME="Song Finder.app"
@@ -35,3 +36,8 @@ codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
 rm -rf "$NAME"; ditto "$APP" "$NAME"
 echo "Built $PWD/$NAME"
+if [ "${1:-}" = "--dmg" ]; then
+  mkdir "$TMP/dmg"; ditto "$APP" "$TMP/dmg/$NAME"; ln -s /Applications "$TMP/dmg/Applications"
+  hdiutil create -quiet -ov -volname "Song Finder" -srcfolder "$TMP/dmg" -fs HFS+ -format UDZO SongFinder.dmg
+  echo "Built $PWD/SongFinder.dmg"
+fi
